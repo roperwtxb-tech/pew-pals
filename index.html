@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pew Pals</title>
+<meta name="theme-color" content="#112730">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: gentle, playful, quiet — a kids' corner for a dim sanctuary
+   IDEA: a stained-glass window: jewel tones set in dark lead lines
+   PICTURE: each activity is the picture — bingo board, coloring page, cards
+   COLOUR and TYPE: deep teal-slate ground, ruby, lemon, sky; Fredoka + Nunito
+   LAYOUT: one calm column, huge tap targets, home = two kid doors */
+:root{color-scheme:dark;--bg:#112730;--panel:#1a3640;--panel2:#22444f;--ink:#f4efe6;--soft:#b9c9cc;--ruby:#e0456b;--lemon:#f5cf4f;--sky:#62c6e3;--lead:#0a171c}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;-webkit-user-select:none;user-select:none;background:var(--bg);color:var(--ink);font:17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,button,.chip{font-family:Fredoka,Nunito,system-ui,sans-serif}
+h1{font-size:34px;line-height:1.05;margin:0;font-weight:600}
+h2{font-size:26px;line-height:1.1;margin:0 0 6px;font-weight:600}
+p{margin:0 0 12px;color:var(--soft)}
+header{display:flex;align-items:center;gap:12px;padding:14px max(4vw,14px);border-bottom:3px solid var(--lead);background:var(--panel)}
+header .t{flex:1;font-family:Fredoka,sans-serif;font-size:22px;font-weight:600}
+main{max-width:760px;margin:0 auto;padding:18px max(4vw,14px) 60px}
+button{font-size:18px;font-weight:500;min-height:48px;padding:10px 18px;border-radius:14px;border:3px solid var(--lead);background:var(--panel2);color:var(--ink);cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--lemon);outline-offset:2px}
+button.go{background:var(--ruby)}button.sun{background:var(--lemon);color:#2a2100}
+.hidden{display:none!important}
+.doors{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px;margin-top:16px}
+.door{display:block;text-align:left;padding:0;overflow:hidden;border-radius:22px;border:4px solid var(--lead);min-height:220px}
+.door svg{display:block;width:100%;height:150px}
+.door span{display:block;padding:10px 16px 14px;font-size:28px}
+.door small{display:block;font-family:Nunito,sans-serif;font-size:15px;color:var(--soft);font-weight:400}
+.door.r{background:#4a1a2a}.door.y{background:#3e3410}
+.menu{display:grid;gap:12px;margin-top:14px}
+.menu button{text-align:left;font-size:22px;padding:16px 20px;min-height:72px}
+.menu button small{display:block;font-family:Nunito,sans-serif;font-size:15px;color:var(--soft);font-weight:400}
+.bingo{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;background:var(--lead);padding:5px;border-radius:14px;margin:12px 0}
+.bingo button{min-height:62px;padding:4px 2px;font-size:clamp(12px,3.3vw,16px);border:0;border-radius:8px;background:var(--panel2);overflow-wrap:anywhere;line-height:1.1}
+.bingo button.on{background:var(--ruby)}
+.bingo button.free{background:var(--lemon);color:#2a2100}
+.banner{background:var(--lemon);color:#2a2100;font-family:Fredoka,sans-serif;font-size:26px;text-align:center;padding:10px;border-radius:14px;margin:8px 0}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+label{display:block;font-weight:700;margin:14px 0 6px}
+input,textarea{width:100%;font:16px Nunito,sans-serif;padding:12px;border-radius:12px;border:3px solid var(--lead);background:#0e2128;color:var(--ink)}
+input,textarea{-webkit-user-select:text;user-select:text}
+textarea{min-height:80px;resize:vertical}
+.pad{position:relative;height:260px;border:3px solid var(--lead);border-radius:14px;background:#fffdf7;touch-action:none}
+.pad canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:11px}
+.note{background:var(--panel);border:3px solid var(--lead);border-radius:16px;padding:14px;margin-top:12px}
+.note img{width:100%;max-height:220px;object-fit:contain;background:#fffdf7;border-radius:10px;margin-top:8px}
+.note h3{margin:0 0 4px;font-size:19px}
+.q{font-size:22px;font-family:Fredoka,sans-serif;margin:10px 0 14px;color:var(--ink)}
+.opts{display:grid;gap:10px}
+.opts button{text-align:left}
+.opts button.right{background:#2f7d5b}.opts button.wrong{background:#6b2335}
+.line{min-height:64px;background:var(--panel);border:3px dashed var(--soft);border-radius:14px;padding:10px;display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+.chip{font-size:18px;min-height:46px;padding:8px 14px;border-radius:12px;border:3px solid var(--lead);background:var(--sky);color:#06222c}
+.line .chip{background:var(--lemon);color:#2a2100}
+.shake{animation:sh .3s}@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.paint{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.paint button{width:52px;height:52px;min-height:0;padding:0;border-radius:50%;border:4px solid var(--lead)}
+.paint .eraser{background:#fff;display:grid;place-items:center}.paint .eraser svg{width:36px;height:36px}
+.paint button.pick{outline:4px solid var(--ink);outline-offset:2px}
+.page{background:#fff;border:4px solid var(--lead);border-radius:16px;overflow:hidden}
+.page svg{display:block;width:100%;height:auto}
+.page .c{stroke:#1d1d1d;stroke-width:3;stroke-linejoin:round;cursor:pointer}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}
+@media(min-width:560px){.cards{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.card{aspect-ratio:1;min-height:0;padding:6px;border-radius:16px;background:var(--ruby);display:grid;place-items:center}
+.card svg{width:80%;height:80%}
+.card.up{background:#fff}.card.done{background:#fff;opacity:.55}
+.back{width:60%;height:60%;border-radius:50%;border:4px solid var(--lemon)}
+.tiny{font-size:13px;color:var(--soft)}
+.field{position:relative;height:clamp(440px,72vh,580px);border:4px solid var(--lead);border-radius:18px;overflow:hidden;background:linear-gradient(#9fd8ec 0 8%,#8fd18c 8% 62%,#3a9fc0 62%);touch-action:none;user-select:none;-webkit-user-select:none}
+.ani{position:absolute;width:60px;height:60px;cursor:grab;touch-action:none;filter:drop-shadow(0 3px 2px rgba(0,0,0,.3));z-index:2}
+.ani svg,.ani2 svg{width:100%;height:100%;display:block}
+.ani.lift{z-index:9;cursor:grabbing}
+.ark{position:absolute;left:24%;right:3%;bottom:3%;height:32%}
+.ark>svg{position:absolute;inset:0;width:100%;height:100%}
+.aboard{position:absolute;left:22%;right:22%;top:28%;height:34%;display:flex;flex-wrap:wrap;gap:1px;justify-content:center;align-content:center}
+.aboard svg{width:24px;height:24px}
+.dock{position:absolute;left:3%;bottom:10%;width:19%;max-width:84px;aspect-ratio:1;border:3px dashed #fff;border-radius:16px;display:grid;place-items:center;text-align:center;font:600 13px/1.1 Fredoka,sans-serif;color:#fff}
+.ani2{width:100%;height:100%;min-height:0;padding:4px;border:0;background:none}
+.rb{position:absolute;left:0;right:0;top:0;width:100%;height:30%;z-index:1;pointer-events:none}
+.lamb,.decoy{cursor:pointer}.lb{transform-box:fill-box;transform-origin:center}
+.wig{animation:wig .6s 2}@keyframes wig{25%{transform:rotate(-12deg)}75%{transform:rotate(12deg)}}
+.jump .lb{animation:jmp .5s 2}@keyframes jmp{50%{transform:translateY(-12px)}}
+.bush{pointer-events:none}
+.world{height:clamp(360px,58vh,480px);background:linear-gradient(#9fd8ec 0 52%,#8fd18c 52% 80%,#3a9fc0 80%)}
+.stk{width:56px;height:56px}
+.tray{display:grid;grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:6px;margin-top:10px}
+.tray button{min-height:58px;padding:4px;border-radius:12px;background:#fff}
+.tray svg{width:100%;height:46px;display:block}
+.mz{background:#fff;border:4px solid var(--lead);border-radius:16px;padding:6px;max-width:520px;margin:0 auto}
+.mz svg{display:block;width:100%;height:auto;touch-action:none}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:12px;margin-top:14px}
+.tiles button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 6px;min-height:120px;border-radius:18px}
+.tiles svg{width:60px;height:60px;background:#fff;border-radius:14px;padding:4px}
+.tiles span{font-size:17px}
+.jz{position:relative;touch-action:pan-y;user-select:none}
+.jb{position:relative;border:3px solid var(--lead);background:#fff;border-radius:6px}
+
+.pc{position:absolute;border:1px solid rgba(0,0,0,.35);box-shadow:0 2px 4px rgba(0,0,0,.35);touch-action:none;cursor:grab;z-index:2}
+.pc.lift{z-index:9;box-shadow:0 6px 14px rgba(0,0,0,.5)}.pc.set{box-shadow:none;border-color:transparent;z-index:1;cursor:default}
+.dot{cursor:pointer}.nextdot .dc{fill:#e0456b;r:9px}
+.tpad{position:relative;height:clamp(200px,40vh,300px);background:#fff;border:4px solid var(--lead);border-radius:16px;touch-action:none}
+.tpad canvas{position:absolute;inset:0;width:100%;height:100%}
+.wg{display:grid;grid-template-columns:repeat(5,minmax(0,52px));gap:6px;justify-content:center;margin:8px 0 12px}
+.wt{aspect-ratio:1;display:grid;place-items:center;font:600 26px Fredoka,sans-serif;border:3px solid #3b5a63;border-radius:8px;text-transform:uppercase}
+.wt.typed{border-color:var(--soft)}.wt.ok,.k.ok{background:#3f9a5b;border-color:#3f9a5b}.wt.near,.k.near{background:#c9a227;border-color:#c9a227}.wt.no,.k.no{background:#3b4a50;border-color:#3b4a50;color:#9fb0b4}
+.kb div{display:flex;justify-content:center;gap:4px;margin-bottom:6px}
+.k{flex:1;max-width:40px;min-height:50px;padding:0;font-size:17px;border-width:2px;border-radius:8px}.k.wide{max-width:64px;flex:1.6;font-size:14px}
+details summary{cursor:pointer;min-height:32px}
+.stars{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.st{width:44px;height:44px;opacity:.2}.st.on{opacity:1}.st svg{width:100%;height:100%}
+.hold.holding{background:var(--lemon);color:#2a2100;transition:background 1.5s}
+@media(prefers-reduced-motion:reduce){.shake,.wig,.jump .lb{animation:none}}
+</style>
+</head>
+<body>
+<header>
+  <button id="homeBtn" class="hidden" aria-label="Back">Back</button>
+  <div class="t" id="title">Pew Pals</div>
+</header>
+<main id="app"></main>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const app=$('#app'),title=$('#title'),homeBtn=$('#homeBtn');
+const store={get(k,d){try{const v=localStorage.getItem('pewpals_'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('pewpals_'+k,JSON.stringify(v))}catch(e){}}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+let back=null,gen=0;
+function screen(name,html,onBack){gen++;title.textContent=name;app.innerHTML=html;back=onBack;homeBtn.classList.toggle('hidden',!onBack);window.scrollTo(0,0)}
+homeBtn.onclick=()=>back&&back();
+
+/* ---------- HOME ---------- */
+function home(){
+  screen('Pew Pals',`
+  <h1>Who's playing today?</h1>
+  <p style="margin-top:8px">Quiet games for church. No sounds, promise.</p>
+  <div class="doors">
+    <button class="door r" id="dR"><svg viewBox="0 0 300 150" aria-hidden="true">
+      <rect width="300" height="150" fill="#5c2033"/><path d="M110 150V70a40 40 0 0 1 80 0v80z" fill="#62c6e3" stroke="#0a171c" stroke-width="6"/>
+      <path d="M150 30v120M110 95h80" stroke="#0a171c" stroke-width="6"/><circle cx="130" cy="70" r="10" fill="#f5cf4f"/><rect x="160" y="105" width="22" height="30" fill="#e0456b"/></svg>
+      <span>Reagan<small>Sermon bingo, notes, trivia, verse puzzles</small></span></button>
+    <button class="door y" id="dY"><svg viewBox="0 0 300 150" aria-hidden="true">
+      <rect width="300" height="150" fill="#4d4114"/>
+      <path d="M60 130a90 90 0 0 1 180 0" fill="none" stroke="#e0456b" stroke-width="14"/><path d="M78 130a72 72 0 0 1 144 0" fill="none" stroke="#f5cf4f" stroke-width="14"/><path d="M96 130a54 54 0 0 1 108 0" fill="none" stroke="#62c6e3" stroke-width="14"/>
+      <ellipse cx="150" cy="118" rx="34" ry="20" fill="#fff" stroke="#0a171c" stroke-width="5"/><circle cx="182" cy="106" r="12" fill="#fff" stroke="#0a171c" stroke-width="5"/></svg>
+      <span>Riley<small>Coloring pages and matching cards</small></span></button>
+  </div>
+  <div class="row" style="margin-top:18px"><button id="ps">Pew Stars (for Mom and Dad)</button></div>`,null);
+  $('#dR').onclick=reaganMenu;$('#dY').onclick=rileyMenu;$('#ps').onclick=pewStars;
+}
+
+/* ---------- REAGAN ---------- */
+function reaganMenu(){
+  screen("Reagan's Pew",`<h2>Hi Reagan!</h2><p>Pick something to do while you listen.</p>
+  <div class="menu">
+    <button id="m1">Sermon Bingo<small>Mark a word when the pastor says it</small></button>
+    <button id="m2">Sermon Notes<small>Write and draw what you learned</small></button>
+    <button id="m3">Verse Puzzle<small>Put the Bible verse back in order · 4 levels</small></button>
+    <button id="m4">Bible Trivia<small>How many can you get right?</small></button>
+    <button id="m6">Bible Wordle<small>Guess the Bible word in 6 tries</small></button>
+    <button id="m7">Who Am I?<small>Guess the Bible character from clues</small></button>
+    <button id="m8">Books of the Bible<small>Put the books in order</small></button>
+    <button id="m9">Jigsaw Puzzle<small>Up to 48 pieces</small></button>
+    <button id="m5">Big Maze<small>A tricky one, just for you</small></button>
+  </div>`,home);
+  $('#m6').onclick=wordle;$('#m7').onclick=whoAmI;$('#m8').onclick=books;$('#m9').onclick=()=>jigsaw('reagan');
+  $('#m5').onclick=()=>maze(11,reaganMenu);
+  $('#m1').onclick=bingo;$('#m2').onclick=notes;$('#m3').onclick=scramble;$('#m4').onclick=trivia;
+}
+
+const WORDS=['God','Jesus','Love','Grace','Pray','Amen','Faith','Forgive','Heaven','Bible','Cross','Hope','Peace','Joy','Church','Holy Spirit','Mercy','Family','Heart','Light','Believe','Worship','Thank','Shepherd','Father','Kingdom','Truth','Blessing','Psalm','Gospel','Disciple','Sin','Saved','Glory','Lord','Praise','Kind','Friend'];
+function newCard(){const extra=store.get('bwords',[]).slice(0,12);const w=shuffle([...extra,...shuffle(WORDS.filter(x=>!extra.some(e=>e.toLowerCase()===x.toLowerCase())))].slice(0,24));w.splice(12,0,'FREE');return {w,on:w.map((x,i)=>i===12)}}
+function bingo(){
+  let card=store.get('bingo',null);if(!card||card.w.length!==25)card=newCard();
+  const lines=[];for(let i=0;i<5;i++){lines.push([0,1,2,3,4].map(j=>i*5+j));lines.push([0,1,2,3,4].map(j=>j*5+i))}
+  lines.push([0,6,12,18,24],[4,8,12,16,20]);
+  const draw=()=>{
+    const won=lines.some(l=>l.every(i=>card.on[i]));
+    screen('Sermon Bingo',`<p>Listen close! Tap a word when you hear it.</p>
+    ${won?'<div class="banner">BINGO! (Quiet celebration only.)</div>':''}
+    <div class="bingo">${card.w.map((x,i)=>`<button data-i="${i}" class="${i===12?'free':''} ${card.on[i]&&i!==12?'on':''}">${esc(x)}</button>`).join('')}</div>
+    <div class="row"><button id="nc">New card</button></div>
+    <details class="note" style="margin-top:16px"><summary><b>This week's words</b> (for Mom and Dad)</summary>
+      <p style="margin-top:8px">Type words from the sermon title or scripture, separated by commas. They'll always be on her card.</p>
+      <input id="bw" value="${esc(store.get('bwords',[]).join(', '))}" placeholder="Journey, Abraham, promise">
+      <div class="row" style="margin-top:8px"><button class="go" id="bws">Save and make new card</button></div></details>`,reaganMenu);
+    app.querySelectorAll('.bingo button').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(i===12)return;card.on[i]=!card.on[i];store.set('bingo',card);draw()});
+    $('#nc').onclick=()=>{card=newCard();store.set('bingo',card);draw()};
+    $('#bws').onclick=()=>{store.set('bwords',$('#bw').value.split(',').map(s=>s.trim()).filter(Boolean).map(s=>s.slice(0,16)));card=newCard();store.set('bingo',card);draw()};
+  };draw();
+}
+
+function notes(){
+  const list=store.get('notes',[]);
+  const today=new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'});
+  screen('Sermon Notes',`<h2>${esc(today)}</h2>
+  <label for="nv">Bible verse for today</label><input id="nv" placeholder="Like John 3:16">
+  <label for="na">What was the sermon about?</label><textarea id="na"></textarea>
+  <label for="nl">One thing I learned</label><textarea id="nl"></textarea>
+  <label>Draw something from the sermon</label>
+  <div class="pad"><canvas id="cv"></canvas></div>
+  <div class="row" style="margin-top:10px"><button id="clr">Clear drawing</button><button class="go" id="sv">Save my notes</button></div>
+  <div id="saved"></div>
+  <h2 style="margin-top:28px">My past notes</h2><div id="past"></div>`,reaganMenu);
+  const cv=$('#cv'),ctx=cv.getContext('2d');let drawn=false,down=false;
+  const fit=()=>{const r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1;cv.width=r.width*d;cv.height=r.height*d;ctx.scale(d,d);ctx.lineCap='round';ctx.lineJoin='round';ctx.lineWidth=4;ctx.strokeStyle='#1d2a44'};fit();
+  const pt=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+  cv.onpointerdown=e=>{down=true;drawn=true;cv.setPointerCapture(e.pointerId);const[x,y]=pt(e);ctx.beginPath();ctx.moveTo(x,y)};
+  cv.onpointermove=e=>{if(!down)return;const[x,y]=pt(e);ctx.lineTo(x,y);ctx.stroke()};
+  cv.onpointerup=cv.onpointercancel=()=>down=false;
+  $('#clr').onclick=()=>{ctx.clearRect(0,0,cv.width,cv.height);drawn=false};
+  const renderPast=()=>{$('#past').innerHTML=list.length?list.slice().reverse().map(n=>`<div class="note"><h3>${esc(n.date)}</h3>
+    ${n.verse?`<p><b>Verse:</b> ${esc(n.verse)}</p>`:''}${n.about?`<p><b>About:</b> ${esc(n.about)}</p>`:''}${n.learned?`<p><b>I learned:</b> ${esc(n.learned)}</p>`:''}
+    ${n.pic?`<img alt="My drawing" src="${esc(n.pic)}">`:''}</div>`).join(''):'<p>No notes yet. Your first one will show up here.</p>'};
+  renderPast();
+  $('#sv').onclick=()=>{
+    const n={date:today,verse:$('#nv').value.trim(),about:$('#na').value.trim(),learned:$('#nl').value.trim(),pic:drawn?cv.toDataURL('image/jpeg',.6):''};
+    if(!n.verse&&!n.about&&!n.learned&&!n.pic){$('#saved').innerHTML='<p>Write or draw something first!</p>';return}
+    list.push(n);store.set('notes',list);$('#saved').innerHTML='<div class="banner">Saved! Show Mom and Dad at lunch.</div>';renderPast();
+  };
+}
+
+const VERSES={
+ 1:[['The LORD is my shepherd; I shall not want.','Psalm 23:1'],['In the beginning God created the heaven and the earth.','Genesis 1:1'],['Pray without ceasing.','1 Thessalonians 5:17'],['For with God nothing shall be impossible.','Luke 1:37'],['We love him, because he first loved us.','1 John 4:19'],['What time I am afraid, I will trust in thee.','Psalm 56:3'],['Jesus Christ the same yesterday, and to day, and for ever.','Hebrews 13:8'],['I can do all things through Christ which strengtheneth me.','Philippians 4:13'],['Thou shalt love thy neighbour as thyself.','Matthew 22:39']],
+ 2:[['Thy word is a lamp unto my feet, and a light unto my path.','Psalm 119:105'],['This is the day which the LORD hath made; we will rejoice and be glad in it.','Psalm 118:24'],['Children, obey your parents in the Lord: for this is right.','Ephesians 6:1'],['God is our refuge and strength, a very present help in trouble.','Psalm 46:1'],['Trust in the LORD with all thine heart; and lean not unto thine own understanding.','Proverbs 3:5'],['Ye are the light of the world. A city that is set on an hill cannot be hid.','Matthew 5:14'],['O give thanks unto the LORD; for he is good: for his mercy endureth for ever.','Psalm 136:1'],['A friend loveth at all times, and a brother is born for adversity.','Proverbs 17:17'],['Let every thing that hath breath praise the LORD. Praise ye the LORD.','Psalm 150:6'],['Children, obey your parents in all things: for this is well pleasing unto the Lord.','Colossians 3:20'],['O taste and see that the LORD is good: blessed is the man that trusteth in him.','Psalm 34:8'],['For all have sinned, and come short of the glory of God;','Romans 3:23']],
+ 3:[['For God so loved the world, that he gave his only begotten Son, that whosoever believeth in him should not perish, but have everlasting life.','John 3:16'],['And be ye kind one to another, tenderhearted, forgiving one another, even as God for Christ’s sake hath forgiven you.','Ephesians 4:32'],['For by grace are ye saved through faith; and that not of yourselves: it is the gift of God:','Ephesians 2:8'],['But Jesus said, Suffer little children, and forbid them not, to come unto me: for of such is the kingdom of heaven.','Matthew 19:14'],['Be strong and of a good courage; be not afraid, neither be thou dismayed: for the LORD thy God is with thee whithersoever thou goest.','Joshua 1:9'],['But they that wait upon the LORD shall renew their strength; they shall mount up with wings as eagles; they shall run, and not be weary; and they shall walk, and not faint.','Isaiah 40:31']]};
+const DECOYS=['Moses','bread','mountain','sheep','river','king','seven','gold','night','fire','stone','temple','water','sword','crown','Noah','garden','fish','tree','sea'];
+const LVN=['','Easy','Medium','Hard','Expert'];
+const LVD=['','Short verses','Longer verses','Long verses plus fake words mixed in','Fake words, no capital letters or commas to help you, no hints'];
+let vsDeck={};
+function scramble(){
+  const lvl=store.get('vsLevel',1);
+  const pool=lvl===1?VERSES[1]:lvl===2?VERSES[2]:[...VERSES[2],...VERSES[3]];
+  if(!vsDeck[lvl]||!vsDeck[lvl].length)vsDeck[lvl]=shuffle(pool);
+  const[text,ref]=vsDeck[lvl].pop();
+  const norm=w=>w.toLowerCase().replace(/[^a-z’']/g,'');
+  const words=text.split(' ');
+  const show=w=>lvl===4?norm(w):w;
+  const fakes=lvl>=3?shuffle(DECOYS.filter(d=>!words.some(w=>norm(w)===norm(d)))).slice(0,lvl===4?6:4).map(w=>({w,fake:1})):[];
+  let chips=shuffle([...words.map(w=>({w})),...fakes]);let built=[],oops=0,hints=lvl===3?1:lvl===4?0:99;
+  let solved=store.get('vsSolved',0);
+  const draw=()=>{
+    const done=built.length===words.length;
+    screen('Verse Puzzle',`<div class="row" style="margin-bottom:6px">${[1,2,3,4].map(n=>`<button class="vl ${n===lvl?'sun':''}" data-l="${n}">${LVN[n]}</button>`).join('')}</div>
+    <p>${LVD[lvl]}. Tap the words in order. (King James Version)</p>
+    <div class="line">${built.map(w=>`<span class="chip">${esc(done?w:show(w))}</span>`).join('')}</div>
+    ${done?`<div class="banner">You did it! ${esc(ref)}</div><p>${oops===0?'Perfect, no oopses!':oops+(oops===1?' oops':' oopses')} · Verses solved: ${solved}</p><div class="row"><button class="go" id="nx">Next verse</button></div>`:
+    `<div class="row" id="pool">${chips.map((p,j)=>`<button class="chip" data-j="${j}">${esc(show(p.w))}</button>`).join('')}</div>
+    <p style="margin-top:12px">Oopses: ${oops}${lvl>=3?` · ${fakes.length} fake words are hiding in there!`:''}</p>
+    <div class="row">${hints>0?`<button id="hint">Show next word${lvl===3?' (1 left)':''}</button>`:''}<button id="skip">Skip</button></div>`}`,reaganMenu);
+    app.querySelectorAll('.vl').forEach(b=>b.onclick=()=>{store.set('vsLevel',+b.dataset.l);scramble()});
+    if(done){$('#nx').onclick=scramble;return}
+    app.querySelectorAll('#pool .chip').forEach(b=>b.onclick=()=>{
+      const p=chips[+b.dataset.j];
+      if(!p.fake&&norm(p.w)===norm(words[built.length])){built.push(words[built.length]);chips.splice(+b.dataset.j,1);
+        if(built.length===words.length){solved++;store.set('vsSolved',solved)}draw()}
+      else{oops++;b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');const o=app.querySelector('#pool+p');if(o)o.firstChild.textContent='Oopses: '+oops}
+    });
+    if($('#hint'))$('#hint').onclick=()=>{hints--;$('#hint').textContent='Next word: '+show(words[built.length]);$('#hint').disabled=true};
+    $('#skip').onclick=scramble;
+  };draw();
+}
+
+const QS=[
+ ['Who built the ark?','Noah',['Moses','David','Peter']],
+ ['Who was swallowed by a big fish?','Jonah',['Noah','Paul','Samuel']],
+ ['What did David use to beat Goliath?','A sling and a stone',['A sword','A bow and arrow','A big stick']],
+ ['Where was Jesus born?','Bethlehem',['Jerusalem','Nazareth','Egypt']],
+ ['How many disciples did Jesus choose?','12',['7','10','40']],
+ ['Who led the Israelites out of Egypt?','Moses',['Abraham','Joseph','Elijah']],
+ ['What did Jesus use to feed 5,000 people?','Five loaves and two fish',['Ten apples','A big pot of soup','Bread and honey']],
+ ['Who was thrown into the lions’ den?','Daniel',['Jonah','David','Isaac']],
+ ['What is the first book of the Bible?','Genesis',['Exodus','Matthew','Psalms']],
+ ['What did God put in the sky as a promise after the flood?','A rainbow',['A star','The moon','A cloud']],
+ ['Which disciple walked on water toward Jesus?','Peter',['John','Thomas','Judas']],
+ ['Whose brothers sold him, and he had a colorful coat?','Joseph',['Jacob','Benjamin','Samson']],
+ ['What garden did Adam and Eve live in?','Eden',['Gethsemane','Babylon','Canaan']],
+ ['On which day did God rest?','The seventh day',['The first day','The third day','The tenth day']],
+ ['Who was the mother of Jesus?','Mary',['Martha','Ruth','Esther']]];
+function trivia(){
+  const qs=shuffle(QS).slice(0,10);let n=0,score=0;
+  const draw=()=>{
+    if(n>=qs.length){screen('Bible Trivia',`<div class="banner">You got ${score} out of ${qs.length}!</div><p>${score>=8?'Bible scholar status.':score>=5?'Nice work!':'Every try makes you smarter.'}</p><div class="row"><button class="go" id="again">Play again</button></div>`,reaganMenu);$('#again').onclick=trivia;return}
+    const [q,a,wrong]=qs[n];const opts=shuffle([a,...wrong]);
+    screen('Bible Trivia',`<p>Question ${n+1} of ${qs.length} · Score ${score}</p><div class="q">${esc(q)}</div>
+    <div class="opts">${opts.map(o=>`<button data-o="${esc(o)}">${esc(o)}</button>`).join('')}</div><div id="nxt"></div>`,reaganMenu);
+    app.querySelectorAll('.opts button').forEach(b=>b.onclick=()=>{
+      if(app.querySelector('.right'))return;
+      app.querySelectorAll('.opts button').forEach(x=>{if(x.dataset.o===a)x.classList.add('right')});
+      if(b.dataset.o===a)score++;else b.classList.add('wrong');
+      $('#nxt').innerHTML='<div class="row" style="margin-top:14px"><button class="go" id="nb">Next</button></div>';
+      $('#nb').onclick=()=>{n++;draw()};
+    });
+  };draw();
+}
+
+/* ---------- RILEY ---------- */
+const ANIMALS={
+ lion:'<circle cx="30" cy="30" r="26" fill="#e8892e"/><circle cx="30" cy="32" r="17" fill="#f5cf4f"/><circle cx="24" cy="29" r="2.5" fill="#1d1d1d"/><circle cx="36" cy="29" r="2.5" fill="#1d1d1d"/><path d="M27 36h6l-3 4z" fill="#7a3b12"/>',
+ elephant:'<ellipse cx="12" cy="28" rx="11" ry="15" fill="#8e9aa8"/><ellipse cx="48" cy="28" rx="11" ry="15" fill="#8e9aa8"/><circle cx="30" cy="26" r="16" fill="#a9b4c0"/><path d="M26 34q0 18 8 20q4 0 3-4q-5-2-4-16z" fill="#a9b4c0"/><circle cx="24" cy="23" r="2.5" fill="#1d1d1d"/><circle cx="36" cy="23" r="2.5" fill="#1d1d1d"/>',
+ giraffe:'<rect x="22" y="6" width="3" height="10" fill="#a0663a"/><rect x="35" y="6" width="3" height="10" fill="#a0663a"/><circle cx="23.5" cy="6" r="3" fill="#a0663a"/><circle cx="36.5" cy="6" r="3" fill="#a0663a"/><ellipse cx="30" cy="31" rx="16" ry="20" fill="#f5c542"/><circle cx="21" cy="20" r="3" fill="#c98a2b"/><circle cx="41" cy="34" r="4" fill="#c98a2b"/><circle cx="20" cy="38" r="3" fill="#c98a2b"/><ellipse cx="30" cy="44" rx="10" ry="6" fill="#e8b36a"/><circle cx="24" cy="27" r="2.5" fill="#1d1d1d"/><circle cx="36" cy="27" r="2.5" fill="#1d1d1d"/>',
+ sheep:'<g fill="#fff" stroke="#c9c9c9" stroke-width="1.5"><circle cx="18" cy="20" r="10"/><circle cx="30" cy="14" r="10"/><circle cx="42" cy="20" r="10"/><circle cx="16" cy="34" r="10"/><circle cx="44" cy="34" r="10"/></g><ellipse cx="30" cy="36" rx="12" ry="15" fill="#3b3b3b"/><circle cx="25" cy="33" r="2.5" fill="#fff"/><circle cx="35" cy="33" r="2.5" fill="#fff"/>',
+ cow:'<ellipse cx="10" cy="22" rx="8" ry="4" fill="#fff" stroke="#1d1d1d" stroke-width="1.5"/><ellipse cx="50" cy="22" rx="8" ry="4" fill="#fff" stroke="#1d1d1d" stroke-width="1.5"/><ellipse cx="30" cy="28" rx="17" ry="20" fill="#fff" stroke="#1d1d1d" stroke-width="1.5"/><path d="M16 18q6-6 12 2q-6 8-12-2z" fill="#1d1d1d"/><ellipse cx="30" cy="42" rx="13" ry="8" fill="#ffb3c7"/><circle cx="25" cy="42" r="2" fill="#1d1d1d"/><circle cx="35" cy="42" r="2" fill="#1d1d1d"/><circle cx="24" cy="27" r="2.5" fill="#1d1d1d"/><circle cx="36" cy="27" r="2.5" fill="#1d1d1d"/>',
+ duck:'<circle cx="30" cy="30" r="20" fill="#ffd93b"/><ellipse cx="30" cy="38" rx="11" ry="5" fill="#ff9f43"/><circle cx="24" cy="26" r="3" fill="#1d1d1d"/><circle cx="36" cy="26" r="3" fill="#1d1d1d"/>',
+ bunny:'<ellipse cx="22" cy="14" rx="5" ry="13" fill="#d9d4ce"/><ellipse cx="38" cy="14" rx="5" ry="13" fill="#d9d4ce"/><ellipse cx="22" cy="14" rx="2.5" ry="9" fill="#ff9ecd"/><ellipse cx="38" cy="14" rx="2.5" ry="9" fill="#ff9ecd"/><circle cx="30" cy="36" r="17" fill="#d9d4ce"/><circle cx="24" cy="33" r="2.5" fill="#1d1d1d"/><circle cx="36" cy="33" r="2.5" fill="#1d1d1d"/><path d="M27 39h6l-3 3z" fill="#ff7aa8"/>',
+ bear:'<circle cx="14" cy="16" r="8" fill="#8a5a33"/><circle cx="46" cy="16" r="8" fill="#8a5a33"/><circle cx="30" cy="32" r="20" fill="#8a5a33"/><ellipse cx="30" cy="39" rx="9" ry="7" fill="#d8b48a"/><circle cx="30" cy="36" r="3" fill="#1d1d1d"/><circle cx="23" cy="28" r="2.5" fill="#1d1d1d"/><circle cx="37" cy="28" r="2.5" fill="#1d1d1d"/>'};
+const aSvg=k=>`<svg viewBox="0 0 60 60" aria-hidden="true">${ANIMALS[k]}</svg>`;
+function twoByTwo(){
+  const kinds=shuffle(Object.keys(ANIMALS)).slice(0,6);
+  const ids=shuffle([...kinds,...kinds]);
+  let waiting=null;const aboard=[];
+  screen('Two by Two',`<p>Help Noah! Drag <b>two of the same animal</b> onto the ark.</p>
+  <div class="field" id="fld">
+    <svg class="rb hidden" id="rb" viewBox="0 0 300 80" preserveAspectRatio="none"><g fill="none" stroke-width="9"><path d="M10 80A140 70 0 0 1 290 80" stroke="#e0456b"/><path d="M28 80A122 56 0 0 1 272 80" stroke="#f5cf4f"/><path d="M46 80A104 42 0 0 1 254 80" stroke="#62c6e3"/></g></svg>
+    <div class="dock" id="dock"><span>Wait<br>here</span></div>
+    <div class="ark" id="ark"><svg viewBox="0 0 300 140" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M60 40L150 6L240 40Z" fill="#e0456b" stroke="#1d1d1d" stroke-width="4"/>
+      <rect x="62" y="38" width="176" height="50" fill="#f6e2b5" stroke="#1d1d1d" stroke-width="4"/>
+      <path d="M8 86H292L250 134H50Z" fill="#a0663a" stroke="#1d1d1d" stroke-width="4"/>
+      <path d="M30 104H270" stroke="#7a4a26" stroke-width="4"/></svg>
+      <div class="aboard" id="aboard"></div></div>
+  </div>
+  <div id="arkMsg"></div>
+  <div class="row" style="margin-top:12px"><button class="go" id="again">New animals</button></div>`,rileyMenu);
+  $('#again').onclick=twoByTwo;
+  const fld=$('#fld'),ark=$('#ark'),dock=$('#dock');
+  const inside=(el,r)=>{const b=el.getBoundingClientRect(),x=b.left+b.width/2,y=b.top+b.height/2;return x>r.left&&x<r.right&&y>r.top&&y<r.bottom};
+  const renderAboard=()=>{$('#aboard').innerHTML=aboard.map(k=>aSvg(k)+aSvg(k)).join('')};
+  const renderDock=()=>{dock.innerHTML=waiting?`<button class="ani2" aria-label="send back">${aSvg(waiting.k)}</button>`:'<span>Wait<br>here</span>';
+    if(waiting)dock.querySelector('button').onclick=()=>{waiting.el.classList.remove('hidden');waiting=null;renderDock()}};
+  ids.forEach((k,i)=>{
+    const el=document.createElement('div');el.className='ani';el.innerHTML=aSvg(k);
+    const c=i%4,r=Math.floor(i/4);
+    el.style.left=(3+c*23+Math.random()*7)+'%';el.style.top=(4+r*16+Math.random()*5)+'%';
+    fld.appendChild(el);const me={k,el};
+    let sx=0,sy=0,drag=false;
+    el.onpointerdown=e=>{drag=true;sx=e.clientX;sy=e.clientY;el.setPointerCapture(e.pointerId);el.classList.add('lift')};
+    el.onpointermove=e=>{if(drag)el.style.transform=`translate(${e.clientX-sx}px,${e.clientY-sy}px) scale(1.15)`};
+    el.onpointerup=el.onpointercancel=()=>{if(!drag)return;drag=false;el.classList.remove('lift');
+      const ok=inside(el,ark.getBoundingClientRect())||inside(el,dock.getBoundingClientRect());
+      el.style.transform='';
+      if(!ok)return;
+      if(!waiting){waiting=me;el.classList.add('hidden');renderDock();$('#arkMsg').innerHTML='<p>Now find its buddy!</p>';return}
+      if(waiting.k===k){el.remove();waiting.el.remove();aboard.push(k);waiting=null;renderDock();renderAboard();
+        if(aboard.length===kinds.length){$('#rb').classList.remove('hidden');$('#arkMsg').innerHTML='<div class="banner">Everybody is on the ark! Great job, Riley!<div style="margin-top:8px"><button class="go" id="pa" style="font-size:22px;padding:12px 28px">Play again</button></div></div>';$('#pa').onclick=twoByTwo;$('#pa').scrollIntoView({behavior:'smooth',block:'center'})}
+        else $('#arkMsg').innerHTML='<p>Two by two! Find another pair.</p>';return}
+      el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake');$('#arkMsg').innerHTML='<p>Oops, that one is different. Find the same animal!</p>';
+    };
+  });
+}
+
+function rileyMenu(){
+  const items=[['Coloring',MI.color,colorMenu],['Two by Two',MI.ark,twoByTwo],['Matching',MI.match,matching],['Lost Sheep',ANIMALS.sheep,lostSheep],['Creation',ICONS.sun,creation],['Maze',MI.maze,()=>maze(5,rileyMenu)],['Puzzle',MI.puzzle,()=>jigsaw('riley')],['Dot to Dot',MI.dots,()=>dotToDot()],['Tracing',MI.trace,()=>tracing()]];
+  screen("Riley's Pew",`<h2>Hi Riley!</h2><p>What do you want to do?</p>
+  <div class="tiles">${items.map((it,i)=>`<button data-i="${i}">${ico(it[1])}<span>${esc(it[0])}</span></button>`).join('')}</div>`,home);
+  app.querySelectorAll('.tiles button').forEach(b=>b.onclick=items[+b.dataset.i][2]);
+}
+
+const PICS={
+ "Noah's Ark":`<svg viewBox="0 0 300 240">
+  <rect class="c" x="0" y="0" width="300" height="240"/>
+  <path class="c" d="M20 50Q20 34 40 38Q50 24 66 34Q84 32 82 48Q90 60 70 60H30Q14 60 20 50Z"/>
+  <path class="c" d="M180 38Q182 26 198 30Q208 20 220 30Q234 30 230 42Q236 52 220 52H190Q176 50 180 38Z"/>
+  <path class="c" d="M40 150A110 110 0 0 1 260 150H245A95 95 0 0 0 55 150Z"/>
+  <path class="c" d="M55 150A95 95 0 0 1 245 150H230A80 80 0 0 0 70 150Z"/>
+  <path class="c" d="M70 150A80 80 0 0 1 230 150H215A65 65 0 0 0 85 150Z"/>
+  <circle class="c" cx="268" cy="30" r="18"/>
+  <path d="M110 70q6-6 12 0q6-6 12 0M140 58q5-5 10 0q5-5 10 0" fill="none" stroke="#1d1d1d" stroke-width="3"/>
+  <rect class="c" x="180" y="88" width="10" height="44"/>
+  <ellipse class="c" cx="188" cy="86" rx="13" ry="8"/>
+  <rect class="c" x="110" y="128" width="80" height="38"/>
+  <path class="c" d="M100 131L150 106L200 131Z"/>
+  <circle class="c" cx="128" cy="147" r="7"/><circle class="c" cx="150" cy="147" r="7"/><circle class="c" cx="172" cy="147" r="7"/>
+  <path class="c" d="M55 165H245L238 178H62Z"/>
+  <path class="c" d="M62 178H238L222 207H78Z"/>
+  <rect class="c" x="140" y="182" width="20" height="22"/>
+  <path class="c" d="M0 200Q25 188 50 200T100 200T150 200T200 200T250 200T300 200V218H0Z"/>
+  <path class="c" d="M0 218Q25 208 50 218T100 218T150 218T200 218T250 218T300 218V240H0Z"/>
+  <ellipse class="c" cx="40" cy="186" rx="12" ry="7"/><path class="c" d="M50 186L60 179V193Z"/>
+  <ellipse class="c" cx="262" cy="190" rx="12" ry="7"/><path class="c" d="M252 190L242 183V197Z"/></svg>`,
+ "Little Lamb":`<svg viewBox="0 0 300 240">
+  <rect class="c" x="0" y="0" width="300" height="172"/>
+  <path class="c" d="M120 40Q120 26 138 30Q148 18 162 28Q178 26 176 40Q184 52 166 52H130Q114 52 120 40Z"/>
+  <path class="c" d="M210 60Q210 48 224 51Q232 42 244 50Q256 49 254 60Q260 69 246 69H220Q206 69 210 60Z"/>
+  <circle class="c" cx="52" cy="46" r="24"/>
+  <path class="c" d="M0 150Q70 115 150 145Q220 120 300 150V172H0Z"/>
+  <rect class="c" x="0" y="172" width="300" height="68"/>
+  <rect class="c" x="20" y="150" width="8" height="45"/><rect class="c" x="62" y="150" width="8" height="45"/>
+  <rect class="c" x="14" y="160" width="62" height="7"/><rect class="c" x="14" y="178" width="62" height="7"/>
+  <rect class="c" x="132" y="150" width="11" height="40"/><rect class="c" x="188" y="150" width="11" height="40"/>
+  <rect class="c" x="118" y="150" width="13" height="44"/><rect class="c" x="172" y="150" width="13" height="44"/>
+  <rect class="c" x="117" y="192" width="15" height="8"/><rect class="c" x="171" y="192" width="15" height="8"/>
+  <circle class="c" cx="96" cy="128" r="10"/>
+  <path class="c" d="M95 140Q88 112 112 108Q118 88 142 95Q160 80 178 96Q204 92 205 118Q222 138 200 158Q190 178 165 170Q148 184 128 172Q100 178 98 158Q84 152 95 140Z"/>
+  <ellipse class="c" cx="222" cy="118" rx="22" ry="17"/>
+  <ellipse class="c" cx="210" cy="102" rx="11" ry="5"/>
+  <circle cx="229" cy="114" r="3" fill="#1d1d1d"/>
+  <path class="c" d="M200 134L214 128L214 142Z"/><path class="c" d="M228 134L214 128L214 142Z"/>
+  <circle class="c" cx="55" cy="212" r="12"/><circle class="c" cx="55" cy="212" r="5"/>
+  <circle class="c" cx="255" cy="210" r="12"/><circle class="c" cx="255" cy="210" r="5"/>
+  <circle class="c" cx="150" cy="222" r="10"/><circle class="c" cx="150" cy="222" r="4"/>
+  <ellipse class="c" cx="252" cy="98" rx="9" ry="7"/><ellipse class="c" cx="268" cy="98" rx="9" ry="7"/></svg>`,
+ "Peace Dove":`<svg viewBox="0 0 300 240">
+  <rect class="c" x="0" y="0" width="300" height="240"/>
+  <circle class="c" cx="265" cy="38" r="20"/>
+  <path class="c" d="M30 60Q30 40 55 44Q65 28 85 38Q105 34 105 54Q115 70 90 72H45Q25 72 30 60Z"/>
+  <path class="c" d="M160 30Q160 18 176 21Q184 12 196 20Q210 19 208 31Q214 41 198 41H170Q156 41 160 30Z"/>
+  <path class="c" d="M0 190Q90 150 180 190Q240 170 300 185V240H0Z"/>
+  <path class="c" d="M0 215Q150 180 300 215V240H0Z"/>
+  <path class="c" d="M80 130L50 115L58 132L45 145Z"/>
+  <path class="c" d="M80 130Q120 90 190 110Q228 115 244 100L252 113Q236 131 200 141Q140 162 80 130Z"/>
+  <path class="c" d="M128 116Q150 52 208 58Q182 96 172 126Z"/>
+  <path class="c" d="M150 98Q170 74 196 70Q180 92 170 104Z"/>
+  <path class="c" d="M250 103L262 108L252 114Z"/>
+  <path d="M258 112Q270 120 288 134" fill="none" stroke="#1d1d1d" stroke-width="3"/>
+  <ellipse class="c" cx="270" cy="113" rx="10" ry="5"/><ellipse class="c" cx="281" cy="138" rx="10" ry="5"/><ellipse class="c" cx="289" cy="122" rx="8" ry="4"/>
+  <circle cx="232" cy="106" r="3" fill="#1d1d1d"/>
+  <circle class="c" cx="60" cy="200" r="9"/><circle class="c" cx="60" cy="200" r="4"/>
+  <circle class="c" cx="230" cy="208" r="9"/><circle class="c" cx="230" cy="208" r="4"/></svg>`,
+ "Jonah's Whale":`<svg viewBox="0 0 300 240">
+  <rect class="c" x="0" y="0" width="300" height="105"/>
+  <circle class="c" cx="40" cy="35" r="18"/>
+  <path class="c" d="M90 40Q90 28 106 31Q114 22 126 30Q140 29 138 41Q144 51 128 51H100Q86 51 90 40Z"/>
+  <rect class="c" x="0" y="105" width="300" height="135"/>
+  <path class="c" d="M232 100V58L258 95Z"/>
+  <path class="c" d="M208 98H272L262 112H218Z"/>
+  <ellipse class="c" cx="98" cy="96" rx="6" ry="9"/><ellipse class="c" cx="114" cy="88" rx="6" ry="9"/><ellipse class="c" cx="130" cy="96" rx="6" ry="9"/>
+  <path class="c" d="M220 165L262 130Q268 160 254 172Q268 188 262 215Z"/>
+  <path class="c" d="M40 170Q40 112 118 112Q200 112 228 168Q200 205 118 205Q40 205 40 170Z"/>
+  <path class="c" d="M55 182Q120 198 210 182Q180 205 118 205Q68 205 55 182Z"/>
+  <path class="c" d="M120 170Q140 190 165 178Q150 160 120 170Z"/>
+  <circle cx="80" cy="150" r="5" fill="#1d1d1d"/>
+  <path d="M50 172Q70 180 92 170" fill="none" stroke="#1d1d1d" stroke-width="3"/>
+  <ellipse class="c" cx="40" cy="225" rx="13" ry="7"/><path class="c" d="M52 225L62 218V232Z"/>
+  <ellipse class="c" cx="250" cy="225" rx="13" ry="7"/><path class="c" d="M238 225L228 218V232Z"/></svg>`,
+ "Baby Jesus":`<svg viewBox="0 0 300 240">
+  <rect class="c" x="0" y="0" width="300" height="240"/>
+  <polygon class="c" points="150,8 158,28 180,28 162,40 169,60 150,48 131,60 138,40 120,28 142,28"/>
+  <polygon class="c" points="40,30 44,40 54,40 46,46 49,56 40,50 31,56 34,46 26,40 36,40"/>
+  <polygon class="c" points="255,25 259,35 269,35 261,41 264,51 255,45 246,51 249,41 241,35 251,35"/>
+  <path class="c" d="M232 70A16 16 0 1 0 246 92A13 13 0 1 1 232 70Z"/>
+  <rect class="c" x="0" y="205" width="300" height="35"/>
+  <rect class="c" x="70" y="110" width="160" height="95"/>
+  <path class="c" d="M55 115L150 70L245 115Z"/>
+  <rect class="c" x="80" y="120" width="30" height="85"/><rect class="c" x="190" y="120" width="30" height="85"/>
+  <path class="c" d="M112 172Q150 156 188 172Z"/>
+  <path class="c" d="M115 172H185L175 198H125Z"/>
+  <rect class="c" x="122" y="198" width="8" height="10"/><rect class="c" x="170" y="198" width="8" height="10"/>
+  <ellipse class="c" cx="155" cy="168" rx="22" ry="9"/>
+  <circle class="c" cx="132" cy="164" r="9"/></svg>`,
+ "Garden of Eden":`<svg viewBox="0 0 300 240">
+  <rect class="c" x="0" y="0" width="300" height="170"/>
+  <circle class="c" cx="262" cy="36" r="20"/>
+  <path class="c" d="M170 40Q170 28 186 31Q194 22 206 30Q220 29 218 41Q224 51 208 51H180Q166 51 170 40Z"/>
+  <rect class="c" x="0" y="170" width="300" height="70"/>
+  <path class="c" d="M0 205Q60 190 120 205T240 205T300 200V222Q240 230 180 220T60 222T0 226Z"/>
+  <path class="c" d="M70 172L76 110H96L102 172Z"/>
+  <path class="c" d="M86 118Q30 125 32 88Q20 60 50 50Q60 22 90 30Q120 20 130 48Q155 60 140 90Q148 122 86 118Z"/>
+  <circle class="c" cx="60" cy="72" r="8"/><circle class="c" cx="98" cy="56" r="8"/><circle class="c" cx="118" cy="88" r="8"/><circle class="c" cx="74" cy="100" r="8"/>
+  <path class="c" d="M200 110Q180 90 186 120Q190 132 200 120Z"/><path class="c" d="M200 110Q220 90 214 120Q210 132 200 120Z"/>
+  <ellipse class="c" cx="200" cy="116" rx="3" ry="12"/>
+  <circle class="c" cx="170" cy="185" r="10"/><circle class="c" cx="170" cy="185" r="4"/>
+  <circle class="c" cx="250" cy="182" r="10"/><circle class="c" cx="250" cy="182" r="4"/></svg>`,
+ "Daniel's Lion":`<svg viewBox="0 0 300 240">
+  <rect class="c" x="0" y="0" width="300" height="190"/>
+  <rect class="c" x="0" y="190" width="300" height="50"/>
+  <circle class="c" cx="258" cy="40" r="20"/>
+  <ellipse class="c" cx="212" cy="168" rx="70" ry="34"/>
+  <rect class="c" x="160" y="180" width="18" height="34"/><rect class="c" x="250" y="180" width="18" height="34"/>
+  <path d="M280 165Q298 150 288 130" fill="none" stroke="#1d1d1d" stroke-width="4"/>
+  <circle class="c" cx="287" cy="126" r="9"/>
+  <path class="c" d="M150 40Q175 35 185 55Q210 55 210 80Q230 95 215 115Q225 140 200 145Q195 170 170 165Q150 180 130 165Q105 170 100 145Q75 140 85 115Q70 95 90 80Q90 55 115 55Q125 35 150 40Z"/>
+  <circle class="c" cx="122" cy="74" r="11"/><circle class="c" cx="178" cy="74" r="11"/>
+  <circle class="c" cx="150" cy="108" r="38"/>
+  <ellipse class="c" cx="150" cy="124" rx="17" ry="12"/>
+  <path class="c" d="M142 112H158L150 121Z"/>
+  <circle cx="136" cy="100" r="4" fill="#1d1d1d"/><circle cx="164" cy="100" r="4" fill="#1d1d1d"/>
+  <path d="M150 121V128M150 128Q143 134 138 129M150 128Q157 134 162 129" fill="none" stroke="#1d1d1d" stroke-width="3"/>
+  <ellipse class="c" cx="118" cy="208" rx="22" ry="11"/><ellipse class="c" cx="182" cy="212" rx="22" ry="11"/></svg>`,
+ "Loaves & Fishes":`<svg viewBox="0 0 300 240">
+  <rect class="c" x="0" y="0" width="300" height="240"/>
+  <path class="c" d="M0 170H300V240H0Z"/>
+  <path class="c" d="M60 120H240L222 215H78Z"/>
+  <rect class="c" x="52" y="110" width="196" height="18" rx="8"/>
+  <path d="M70 150H230M74 175H226M77 198H223" stroke="#1d1d1d" stroke-width="3"/>
+  <ellipse class="c" cx="95" cy="100" rx="26" ry="15"/><ellipse class="c" cx="150" cy="96" rx="26" ry="15"/><ellipse class="c" cx="205" cy="100" rx="26" ry="15"/>
+  <ellipse class="c" cx="122" cy="80" rx="24" ry="14"/><ellipse class="c" cx="178" cy="80" rx="24" ry="14"/>
+  <ellipse class="c" cx="60" cy="40" rx="26" ry="14"/><path class="c" d="M84 40L102 28V52Z"/>
+  <ellipse class="c" cx="232" cy="44" rx="26" ry="14"/><path class="c" d="M208 44L190 32V56Z"/>
+  <circle cx="46" cy="37" r="3" fill="#1d1d1d"/><circle cx="246" cy="41" r="3" fill="#1d1d1d"/></svg>`};
+const PAINT=['#e0456b','#ff9f43','#f5cf4f','#7bd389','#62c6e3','#4f6fe0','#b37be6','#ff9ecd','#a0663a','#8a8f98','#1d1d1d','#ffffff'];
+function colorMenu(){
+  screen('Coloring',`<p>Pick a picture!</p><div class="menu">${Object.keys(PICS).map((k,i)=>`<button data-k="${i}">${esc(k)}</button>`).join('')}</div>`,rileyMenu);
+  app.querySelectorAll('.menu button').forEach(b=>b.onclick=()=>coloring(Object.keys(PICS)[+b.dataset.k]));
+}
+function coloring(name){
+  let cur=PAINT[0];const saved=store.get('color2_'+name,{});
+  screen(name,`<p>Tap a color, then tap the picture.</p>
+  <div class="paint">${PAINT.map((c,i)=>`<button aria-label="color ${i+1}" data-c="${c}" style="background:${c}" class="${i?'':'pick'}"></button>`).join('')}
+  <button class="eraser" data-c="#ffffff" aria-label="Eraser"><svg viewBox="0 0 40 40" aria-hidden="true"><g transform="rotate(-35 20 20)"><rect x="6" y="13" width="28" height="14" rx="3" fill="#ff9ecd" stroke="#1d1d1d" stroke-width="2.5"/><rect x="6" y="13" width="10" height="14" rx="3" fill="#62c6e3" stroke="#1d1d1d" stroke-width="2.5"/></g></svg></button></div>
+  <div class="page">${PICS[name]}</div>
+  <div class="row" style="margin-top:12px"><button class="sun" id="undo">Undo</button><button id="wipe">Start over</button></div>`,colorMenu);
+  const parts=[...app.querySelectorAll('.page .c')];
+  const hist=[];
+  parts.forEach((p,i)=>{p.setAttribute('fill',saved[i]||'#ffffff');p.onclick=()=>{const was=saved[i]||'#ffffff';if(was===cur)return;hist.push([i,was]);p.setAttribute('fill',cur);saved[i]=cur;store.set('color2_'+name,saved)}});
+  $('#undo').onclick=()=>{const h=hist.pop();if(!h)return;const[i,c]=h;parts[i].setAttribute('fill',c);saved[i]=c;store.set('color2_'+name,saved)};
+  app.querySelectorAll('.paint button').forEach(b=>b.onclick=()=>{cur=b.dataset.c;app.querySelectorAll('.paint button').forEach(x=>x.classList.toggle('pick',x===b))});
+  $('#wipe').onclick=()=>{store.set('color2_'+name,{});coloring(name)};
+}
+
+const ICONS={
+ heart:'<path d="M30 52L9 31A12 12 0 0 1 30 15A12 12 0 0 1 51 31Z" fill="#e0456b"/>',
+ star:'<polygon points="30,5 37,23 56,23 41,35 47,54 30,42 13,54 19,35 4,23 23,23" fill="#f5cf4f" stroke="#c99a00" stroke-width="2"/>',
+ sun:'<g stroke="#ff9f43" stroke-width="4" stroke-linecap="round"><path d="M30 4v8M30 48v8M4 30h8M48 30h8M12 12l6 6M42 42l6 6M48 12l-6 6M12 48l6-6"/></g><circle cx="30" cy="30" r="13" fill="#ffc94a"/>',
+ fish:'<ellipse cx="25" cy="30" rx="17" ry="11" fill="#62c6e3"/><polygon points="40,30 56,18 56,42" fill="#3a9fc0"/><circle cx="17" cy="27" r="2.5" fill="#1d1d1d"/>',
+ cross:'<rect x="25" y="6" width="10" height="48" rx="2" fill="#a0663a"/><rect x="12" y="18" width="36" height="10" rx="2" fill="#a0663a"/>',
+ rainbow:'<g fill="none" stroke-width="6"><path d="M6 46A24 24 0 0 1 54 46" stroke="#e0456b"/><path d="M13 46A17 17 0 0 1 47 46" stroke="#f5cf4f"/><path d="M20 46A10 10 0 0 1 40 46" stroke="#4f6fe0"/></g>'};
+function matching(){
+  const keys=Object.keys(ICONS);
+  let deck=shuffle([...keys,...keys]).map(k=>({k,up:false,done:false}));let open=[],busy=false,tries=0;
+  const draw=()=>{
+    const won=deck.every(c=>c.done);
+    screen('Matching',`${won?`<div class="banner">You found them all, Riley!</div>`:'<p>Flip two cards. Can you find the same ones?</p>'}
+    <div class="cards">${deck.map((c,i)=>`<button class="card ${c.done?'done':c.up?'up':''}" data-i="${i}" aria-label="card">${c.up||c.done?`<svg viewBox="0 0 60 60">${ICONS[c.k]}</svg>`:'<span class="back"></span>'}</button>`).join('')}</div>
+    <div class="row"><button class="go" id="again">${won?'Play again':'Mix them up'}</button></div>`,rileyMenu);
+    app.querySelectorAll('.card').forEach(b=>b.onclick=()=>{
+      const c=deck[+b.dataset.i];if(busy||c.up||c.done)return;
+      c.up=true;open.push(c);
+      if(open.length===2){tries++;busy=true;const[a,z]=open;
+        if(a.k===z.k){a.done=z.done=true;open=[];busy=false;draw()}
+        else{draw();const g0=gen;setTimeout(()=>{if(g0!==gen)return;a.up=z.up=false;open=[];busy=false;draw()},1100)}
+      }else draw();
+    });
+    $('#again').onclick=matching;
+  };draw();
+}
+
+/* ---- Lost Sheep ---- */
+function lostSheep(){
+  let found=store.get('found',0);
+  const lvl=store.get('lsLevel',0)||Math.min(4,1+Math.floor(found/3));
+  const count=6+lvl*4, peek=[0,46,42,39,36][lvl];
+  const spots=[];let tries=0;
+  while(spots.length<count&&tries++<3000){const p=[22+Math.random()*256,122+Math.random()*104];
+    if(spots.every(q=>Math.hypot(p[0]-q[0],(p[1]-q[1])*1.3)>(lvl>2?30:36)))spots.push(p)}
+  spots.sort((a,b)=>a[1]-b[1]);
+  const s=Math.floor(Math.random()*spots.length);
+  const kinds=lvl>=3?['rock','rock','bunny','duck','cloudbush']:lvl>=2?['rock','rock','bunny']:[];
+  const nDecoy=lvl>=2?Math.round(spots.length*(lvl>=4?.5:lvl>=3?.4:.25)):0;
+  const decoyAt=new Set(shuffle(spots.map((_,i)=>i).filter(i=>i!==s)).slice(0,nDecoy));
+  const lamb=([x,y])=>`<g class="lamb" transform="translate(${x-16} ${y-peek})"><g class="lb"><rect width="36" height="34" fill="transparent"/>
+    <ellipse cx="15" cy="20" rx="13" ry="9" fill="#fff" stroke="#1d1d1d" stroke-width="2"/><circle cx="28" cy="13" r="6.5" fill="#3b3b3b"/><circle cx="30" cy="12" r="1.5" fill="#fff"/><ellipse cx="25" cy="8" rx="4" ry="2" fill="#3b3b3b"/></g></g>`;
+  const decoy=([x,y],k)=>{const t=`translate(${x-16} ${y-peek-4})`;
+    const art={rock:'<ellipse cx="16" cy="20" rx="14" ry="9" fill="#eeeeea" stroke="#8a8f98" stroke-width="2"/><ellipse cx="11" cy="17" rx="4" ry="2" fill="#fff"/>',
+     cloudbush:'<g fill="#fff" stroke="#bbb" stroke-width="1.5"><circle cx="9" cy="20" r="7"/><circle cx="18" cy="15" r="8"/><circle cx="27" cy="20" r="7"/></g>',
+     bunny:'<ellipse cx="12" cy="10" rx="3" ry="9" fill="#d9d4ce" stroke="#8a8f98" stroke-width="1"/><ellipse cx="21" cy="10" rx="3" ry="9" fill="#d9d4ce" stroke="#8a8f98" stroke-width="1"/><circle cx="16.5" cy="22" r="8" fill="#d9d4ce"/><circle cx="14" cy="21" r="1.4" fill="#1d1d1d"/><circle cx="19" cy="21" r="1.4" fill="#1d1d1d"/>',
+     duck:'<circle cx="16" cy="18" r="9" fill="#ffd93b"/><ellipse cx="24" cy="20" rx="5" ry="2.5" fill="#ff9f43"/><circle cx="18" cy="15" r="1.5" fill="#1d1d1d"/>'}[k];
+    return `<g class="decoy" transform="${t}"><g class="lb"><rect width="34" height="34" fill="transparent"/>${art}</g></g>`};
+  const bush=([x,y],i)=>`<g class="bush"><circle cx="${x-12}" cy="${y}" r="14" fill="#3f9a4a"/><circle cx="${x+12}" cy="${y}" r="14" fill="#3f9a4a"/><circle cx="${x}" cy="${y-9}" r="16" fill="#4caf50"/>${i%3===0?`<circle cx="${x-6}" cy="${y-8}" r="3" fill="${lvl>=3?'#fff':'#ff9ecd'}"/><circle cx="${x+8}" cy="${y-2}" r="3" fill="#f5cf4f"/>`:''}</g>`;
+  const names=['','Easy','Medium','Hard','Super hard'];
+  screen('Lost Sheep',`<p>One little lamb wandered off. Can you find it? Watch out for tricksters!</p>
+  <div class="row" style="margin-bottom:10px">${[1,2,3,4].map(n=>`<button class="lv ${n===lvl?'sun':''}" data-l="${n}">${names[n]}</button>`).join('')}</div>
+  <div class="page"><svg viewBox="0 0 300 240" id="ls">
+    <rect width="300" height="240" fill="#9fd8ec"/><circle cx="262" cy="34" r="18" fill="#ffc94a"/>
+    ${lvl>=3?'<g fill="#fff"><circle cx="60" cy="40" r="10"/><circle cx="72" cy="34" r="12"/><circle cx="85" cy="40" r="10"/><circle cx="170" cy="55" r="8"/><circle cx="180" cy="50" r="10"/><circle cx="191" cy="55" r="8"/></g>':''}
+    <path d="M0 110Q80 70 160 105Q230 80 300 100V240H0Z" fill="#8fd18c"/><path d="M0 150Q120 115 300 150V240H0Z" fill="#7cc47e"/>
+    <path d="M10 92H70M10 104H70M18 86V112M40 86V112M62 86V112" stroke="#a0663a" stroke-width="4"/>
+    ${spots.map((p,i)=>i===s||decoyAt.has(i)?'':bush(p,i)).join('')}${spots.map((p,i)=>i===s?lamb(p)+bush(p,i):decoyAt.has(i)?decoy(p,kinds[i%kinds.length])+bush(p,i):'').join('')}</svg></div>
+  <div id="lsMsg"><p>${names[lvl]} · Sheep found: ${found}</p></div>
+  <div class="row" style="margin-top:12px"><button id="hint">Hint</button><button class="go" id="hide">Hide again</button></div>`,rileyMenu);
+  const lb=app.querySelector('.lamb');let done=false;
+  lb.onclick=()=>{if(done)return;done=true;found++;store.set('found',found);lb.classList.add('jump');
+    $('#lsMsg').innerHTML=`<div class="banner">You found the lost sheep! The shepherd is so happy.</div><p>Jesus is like the good shepherd who always looks for us. (Luke 15) · Sheep found: ${found}</p>`};
+  app.querySelectorAll('.decoy').forEach(d=>d.onclick=()=>{const g=d.querySelector('.lb');g.classList.remove('wig');void g.getBoundingClientRect();g.classList.add('wig');if(!done)$('#lsMsg').innerHTML='<p>Not me! Keep looking...</p>'});
+  $('#hint').onclick=()=>{const g=lb.querySelector('.lb');g.classList.remove('wig');void g.getBoundingClientRect();g.classList.add('wig')};
+  $('#hide').onclick=lostSheep;
+  app.querySelectorAll('.lv').forEach(b=>b.onclick=()=>{store.set('lsLevel',+b.dataset.l);lostSheep()});
+}
+
+/* ---- Creation Stickers ---- */
+function creation(){
+  const STK={sun:ICONS.sun,star:ICONS.star,
+   moon:'<path d="M38 8A22 22 0 1 0 52 40A18 18 0 1 1 38 8Z" fill="#f5e7a0" stroke="#c9b25a" stroke-width="2"/>',
+   cloud:'<path d="M12 42Q3 41 6 32Q6 24 16 25Q20 14 32 17Q44 14 46 26Q56 28 54 36Q54 42 46 42Z" fill="#fff" stroke="#9aaab0" stroke-width="2"/>',
+   rainbow:ICONS.rainbow,
+   tree:'<rect x="26" y="34" width="8" height="22" fill="#a0663a"/><circle cx="30" cy="24" r="18" fill="#4caf50"/><circle cx="22" cy="20" r="4" fill="#e0456b"/><circle cx="37" cy="28" r="4" fill="#e0456b"/>',
+   flower:'<rect x="28" y="30" width="4" height="26" fill="#4caf50"/><g fill="#ff9ecd"><circle cx="30" cy="12" r="8"/><circle cx="20" cy="22" r="8"/><circle cx="40" cy="22" r="8"/><circle cx="24" cy="33" r="8"/><circle cx="36" cy="33" r="8"/></g><circle cx="30" cy="24" r="6" fill="#f5cf4f"/>',
+   fish:ICONS.fish,
+   bird:'<ellipse cx="28" cy="32" rx="16" ry="12" fill="#62c6e3"/><circle cx="42" cy="22" r="9" fill="#62c6e3"/><path d="M50 22l8 3-8 3z" fill="#ff9f43"/><path d="M18 30q8-14 18-4q-8 8-18 4z" fill="#3a9fc0"/><circle cx="44" cy="20" r="2" fill="#1d1d1d"/>',
+   ...ANIMALS,
+   man:'<circle cx="30" cy="12" r="9" fill="#e8b48a"/><path d="M21 9q9-10 18 0z" fill="#6b4226"/><path d="M18 57L22 24H38L42 57Z" fill="#4f6fe0"/><circle cx="27" cy="12" r="1.5" fill="#1d1d1d"/><circle cx="33" cy="12" r="1.5" fill="#1d1d1d"/>',
+   woman:'<path d="M19 14q11-20 22 0v14H19z" fill="#a0663a"/><circle cx="30" cy="13" r="9" fill="#e8b48a"/><path d="M18 57L22 24H38L42 57Z" fill="#e0456b"/><circle cx="27" cy="13" r="1.5" fill="#1d1d1d"/><circle cx="33" cy="13" r="1.5" fill="#1d1d1d"/>'};
+  let items=store.get('world',[]).filter(it=>STK[it.k]);
+  screen('Creation',`<p>God made everything! Tap a sticker, then drag it where you want it.</p>
+  <div class="field world" id="wf"></div>
+  <div class="tray">${Object.keys(STK).map(k=>`<button data-k="${k}" aria-label="${k}"><svg viewBox="0 0 60 60">${STK[k]}</svg></button>`).join('')}</div>
+  <div class="row" style="margin-top:12px"><button class="sun" id="wu">Undo</button><button id="wc">Clear all</button></div>`,rileyMenu);
+  const wf=$('#wf');const save=()=>store.set('world',items);
+  const draw=()=>{wf.innerHTML='';items.forEach(it=>{
+    const el=document.createElement('div');el.className='ani stk';el.innerHTML=`<svg viewBox="0 0 60 60">${STK[it.k]}</svg>`;
+    el.style.left=it.x+'%';el.style.top=it.y+'%';wf.appendChild(el);
+    let sx,sy,d=false;
+    el.onpointerdown=e=>{d=true;sx=e.clientX;sy=e.clientY;el.setPointerCapture(e.pointerId);el.classList.add('lift')};
+    el.onpointermove=e=>{if(d)el.style.transform=`translate(${e.clientX-sx}px,${e.clientY-sy}px)`};
+    el.onpointerup=el.onpointercancel=e=>{if(!d)return;d=false;const r=wf.getBoundingClientRect();
+      it.x=Math.max(-5,Math.min(92,it.x+(e.clientX-sx)/r.width*100));it.y=Math.max(-5,Math.min(90,it.y+(e.clientY-sy)/r.height*100));
+      items.splice(items.indexOf(it),1);items.push(it);save();draw()};
+  })};
+  draw();
+  app.querySelectorAll('.tray button').forEach(b=>b.onclick=()=>{items.push({k:b.dataset.k,x:30+Math.random()*30,y:30+Math.random()*25});save();draw()});
+  $('#wu').onclick=()=>{items.pop();save();draw()};
+  $('#wc').onclick=()=>{items=[];save();draw()};
+}
+
+/* ---- Maze ---- */
+function maze(n,backTo){
+  const W=[...Array(n)].map(()=>[...Array(n)].map(()=>({t:1,r:1,b:1,l:1,v:0})));
+  const st=[[0,0]];W[0][0].v=1;
+  while(st.length){const[x,y]=st[st.length-1];
+    const nb=[[x,y-1,'t','b'],[x+1,y,'r','l'],[x,y+1,'b','t'],[x-1,y,'l','r']].filter(([a,b])=>a>=0&&b>=0&&a<n&&b<n&&!W[b][a].v);
+    if(!nb.length){st.pop();continue}
+    const[a,b,w1,w2]=nb[Math.floor(Math.random()*nb.length)];W[y][x][w1]=0;W[b][a][w2]=0;W[b][a].v=1;st.push([a,b])}
+  let cur=[0,0];const trail=[[0,0]];let won=false;
+  let walls='';for(let y=0;y<n;y++)for(let x=0;x<n;x++){const c=W[y][x];
+    if(c.t)walls+=`M${x*10} ${y*10}h10`;if(c.l)walls+=`M${x*10} ${y*10}v10`;
+    if(y===n-1&&c.b)walls+=`M${x*10} ${y*10+10}h10`;if(x===n-1&&c.r)walls+=`M${x*10+10} ${y*10}v10`}
+  screen('Maze',`<p>Drag your finger to walk the lamb home to the shepherd's barn.</p>
+  <div class="mz"><svg viewBox="-2 -2 ${n*10+4} ${n*10+4}" id="mz">
+    <rect x="-2" y="-2" width="${n*10+4}" height="${n*10+4}" fill="#e9f6df"/>
+    <g transform="translate(${(n-1)*10+1} ${(n-1)*10+1})"><path d="M0 4L4 0L8 4V8H0Z" fill="#e0456b" stroke="#1d1d1d" stroke-width=".6"/><rect x="3" y="5" width="2" height="3" fill="#7a3b12"/></g>
+    <polyline id="tr" fill="none" stroke="#f5cf4f" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/>
+    <path d="${walls}" stroke="#2b4a3a" stroke-width="1.3" stroke-linecap="round"/>
+    <svg id="me" width="9" height="9" viewBox="0 0 60 60">${ANIMALS.sheep}</svg></svg></div>
+  <div id="mzMsg"></div>
+  <div class="row" style="margin-top:12px"><button class="go" id="nm">New maze</button></div>`,backTo);
+  const svg=$('#mz'),me=$('#me'),tr=$('#tr');
+  const paint=()=>{me.setAttribute('x',cur[0]*10+.5);me.setAttribute('y',cur[1]*10+.5);tr.setAttribute('points',trail.map(([x,y])=>`${x*10+5},${y*10+5}`).join(' '))};paint();
+  const open=([x,y],[a,b])=>{const c=W[y][x];return a===x+1&&b===y?!c.r:a===x-1&&b===y?!c.l:a===x&&b===y+1?!c.b:a===x&&b===y-1?!c.t:false};
+  const step=e=>{if(won)return;const r=svg.getBoundingClientRect(),s=r.width/(n*10+4);
+    const a=Math.floor((e.clientX-r.left)/s-.2)-0,b=Math.floor((e.clientY-r.top)/s-.2);
+    const cx=Math.floor(((e.clientX-r.left)/s-2)/10),cy=Math.floor(((e.clientY-r.top)/s-2)/10);
+    if(cx===cur[0]&&cy===cur[1])return;if(!open(cur,[cx,cy]))return;
+    const p=trail[trail.length-2];if(p&&p[0]===cx&&p[1]===cy)trail.pop();else trail.push([cx,cy]);
+    cur=[cx,cy];paint();
+    if(cx===n-1&&cy===n-1){won=true;$('#mzMsg').innerHTML='<div class="banner">Home safe! Great job!</div>'}};
+  let d=false;
+  svg.onpointerdown=e=>{d=true;svg.setPointerCapture(e.pointerId);step(e)};
+  svg.onpointermove=e=>{if(d)step(e)};svg.onpointerup=svg.onpointercancel=()=>d=false;
+  $('#nm').onclick=()=>maze(n,backTo);
+}
+
+/* ---------- MENU ICONS ---------- */
+const MI={
+ color:'<path d="M30 6C14 6 4 18 4 30s10 24 22 24c4 0 6-3 4-6s0-6 4-6h8c8 0 14-6 14-14C56 16 44 6 30 6z" fill="#f6e2b5" stroke="#1d1d1d" stroke-width="2"/><circle cx="18" cy="24" r="5" fill="#e0456b"/><circle cx="30" cy="16" r="5" fill="#f5cf4f"/><circle cx="42" cy="22" r="5" fill="#62c6e3"/><circle cx="16" cy="38" r="5" fill="#7bd389"/>',
+ ark:'<path d="M14 26L30 13L46 26Z" fill="#e0456b" stroke="#1d1d1d" stroke-width="2"/><rect x="16" y="26" width="28" height="11" fill="#f6e2b5" stroke="#1d1d1d" stroke-width="2"/><path d="M4 37H56L47 51H13Z" fill="#a0663a" stroke="#1d1d1d" stroke-width="2"/>',
+ match:'<rect x="5" y="10" width="22" height="32" rx="4" fill="#e0456b" stroke="#1d1d1d" stroke-width="2"/><rect x="33" y="18" width="22" height="32" rx="4" fill="#fff" stroke="#1d1d1d" stroke-width="2"/><path d="M44 43L37 36A4.5 4.5 0 0 1 44 29A4.5 4.5 0 0 1 51 36Z" fill="#e0456b"/>',
+ maze:'<rect x="6" y="6" width="48" height="48" fill="#e9f6df" stroke="#2b4a3a" stroke-width="4"/><path d="M18 6V38M30 22V54M42 6V38" stroke="#2b4a3a" stroke-width="4"/>',
+ dots:'<g fill="#1d1d1d"><circle cx="30" cy="8" r="4"/><circle cx="52" cy="24" r="4"/><circle cx="44" cy="50" r="4"/><circle cx="16" cy="50" r="4"/><circle cx="8" cy="24" r="4"/></g><path d="M30 8L52 24L44 50" fill="none" stroke="#e0456b" stroke-width="3"/>',
+ trace:'<g transform="rotate(45 30 30)"><rect x="24" y="4" width="12" height="40" fill="#f5cf4f" stroke="#1d1d1d" stroke-width="2"/><path d="M24 44L30 56L36 44Z" fill="#f6e2b5" stroke="#1d1d1d" stroke-width="2"/><rect x="24" y="4" width="12" height="7" fill="#ff9ecd" stroke="#1d1d1d" stroke-width="2"/></g>',
+ puzzle:'<path d="M8 18H23A7 7 0 1 1 37 18H52V31A7 7 0 1 0 52 45V54H8Z" fill="#62c6e3" stroke="#1d1d1d" stroke-width="2"/>'};
+const ico=s=>`<svg viewBox="0 0 60 60" aria-hidden="true">${s}</svg>`;
+
+/* ---------- JIGSAW ---------- */
+const PUZ_COLORS=['#9fd8ec','#e0456b','#f5cf4f','#62c6e3','#7bd389','#ff9f43','#b37be6','#ff9ecd','#a0663a','#4f6fe0','#ffffff','#8fd18c'];
+function picURL(name){
+  let i=0;const svg=PICS[name].replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" ').replace(/class="c"/g,()=>`fill="${i++===0?'#9fd8ec':PUZ_COLORS[(i*7)%PUZ_COLORS.length]}" stroke="#1d1d1d" stroke-width="3" stroke-linejoin="round"`);
+  return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+}
+function jigsaw(who){
+  const levels=who==='riley'?[[2,2],[3,2],[3,3],[4,3]]:[[4,4],[5,5],[6,6],[8,6]];
+  const backTo=who==='riley'?rileyMenu:reaganMenu;
+  const li=Math.min(store.get('jz_'+who,0),3);const[cols,rows]=levels[li];
+  const names=Object.keys(PICS);const pic=names[Math.floor(Math.random()*names.length)];const url=picURL(pic);
+  screen('Puzzle',`<div class="row" style="margin-bottom:8px">${levels.map((l,i)=>`<button class="jl ${i===li?'sun':''}" data-i="${i}">${l[0]*l[1]} pieces</button>`).join('')}</div>
+  <p>Drag the pieces onto the picture.</p><div class="jz" id="jz"><div class="jb" id="jb"></div></div><div id="jzMsg"></div>
+  <div class="row" style="margin-top:10px"><button class="go" id="jn">New puzzle</button></div>`,backTo);
+  app.querySelectorAll('.jl').forEach(b=>b.onclick=()=>{store.set('jz_'+who,+b.dataset.i);jigsaw(who)});
+  $('#jn').onclick=()=>jigsaw(who);
+  const jz=$('#jz'),jb=$('#jb');
+  const W=Math.min(jz.clientWidth,520),H=W*0.8,cw=W/cols,ch=H/rows;
+  jb.style.width=W+'px';jb.style.height=H+'px';
+  if(who==='riley'){jb.style.backgroundImage=`linear-gradient(rgba(255,255,255,.62),rgba(255,255,255,.62)),url("${url}")`;jb.style.backgroundSize='100% 100%'}
+  const perRow=Math.max(1,Math.floor((jz.clientWidth-8)/(cw+6)));const n=cols*rows;
+  const trayRows=Math.ceil(n/perRow);jz.style.height=(H+16+trayRows*(ch+6)+8)+'px';
+  let left=n;
+  shuffle([...Array(n).keys()]).forEach((k,slot)=>{
+    const r=Math.floor(k/cols),c=k%cols;
+    const p=document.createElement('div');p.className='pc';
+    Object.assign(p.style,{width:cw+'px',height:ch+'px',backgroundImage:`url("${url}")`,backgroundSize:`${W}px ${H}px`,backgroundPosition:`${-c*cw}px ${-r*ch}px`});
+    let x=4+(slot%perRow)*(cw+6),y=H+16+Math.floor(slot/perRow)*(ch+6);
+    const place=()=>{p.style.left=x+'px';p.style.top=y+'px'};place();jz.appendChild(p);
+    let sx,sy,d=false;
+    p.onpointerdown=e=>{if(p.classList.contains('set'))return;d=true;sx=e.clientX;sy=e.clientY;p.setPointerCapture(e.pointerId);p.classList.add('lift')};
+    p.onpointermove=e=>{if(d)p.style.transform=`translate(${e.clientX-sx}px,${e.clientY-sy}px)`};
+    p.onpointerup=p.onpointercancel=e=>{if(!d)return;d=false;p.classList.remove('lift');p.style.transform='';
+      const nx=x+e.clientX-sx,ny=y+e.clientY-sy,tx=jb.offsetLeft+c*cw,ty=jb.offsetTop+r*ch;
+      if(Math.abs(nx-tx)<cw*.4&&Math.abs(ny-ty)<ch*.4){x=tx;y=ty;p.classList.add('set');left--;
+        if(!left)$('#jzMsg').innerHTML=`<div class="banner">You finished the puzzle!</div>`}
+      else{x=Math.max(0,Math.min(jz.clientWidth-cw,nx));y=Math.max(0,Math.min(jz.clientHeight-ch,ny))}
+      place()};
+  });
+}
+
+/* ---------- DOT TO DOT ---------- */
+function starPts(){const a=[];for(let i=0;i<10;i++){const r=i%2?42:100,t=-Math.PI/2+i*Math.PI/5;a.push([150+r*Math.cos(t),128+r*Math.sin(t)])}return a}
+function heartPts(){const a=[];for(let i=0;i<12;i++){const t=Math.PI+i*2*Math.PI/12;a.push([150+6*16*Math.sin(t)**3,112-6*(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t))])}return a}
+const DOTS=[
+ ['a star','#f5cf4f',starPts()],
+ ['a fish','#62c6e3',[[50,120],[100,72],[165,66],[215,98],[268,62],[256,120],[268,178],[215,142],[165,174],[100,168]]],
+ ['a heart','#e0456b',heartPts()],
+ ["Noah's ark",'#a0663a',[[30,140],[95,140],[95,100],[150,62],[205,100],[205,140],[270,140],[235,205],[65,205]]],
+ ['a cross','#b37be6',[[130,22],[170,22],[170,78],[225,78],[225,118],[170,118],[170,222],[130,222],[130,118],[75,118],[75,78],[130,78]]]];
+function dotToDot(k){
+  if(k===undefined)k=Math.floor(Math.random()*DOTS.length);k%=DOTS.length;
+  const[name,col,pts]=DOTS[k];let next=1;
+  screen('Dot to Dot',`<p>Tap the dots in order: 1, 2, 3...</p>
+  <div class="page"><svg viewBox="0 0 300 240" id="dd"><rect width="300" height="240" fill="#fff"/>
+   <polygon id="ddf" points="${pts.map(p=>p.join(',')).join(' ')}" fill="${col}" opacity="0"/>
+   <polyline id="ddl" fill="none" stroke="#1d1d1d" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+   ${pts.map((p,i)=>`<g class="dot" data-i="${i+1}"><circle cx="${p[0]}" cy="${p[1]}" r="16" fill="transparent"/><circle class="dc" cx="${p[0]}" cy="${p[1]}" r="5" fill="#1d1d1d"/><text x="${p[0]+9}" y="${p[1]-8}" font-family="Fredoka,sans-serif" font-size="15" fill="#1d1d1d">${i+1}</text></g>`).join('')}
+  </svg></div><div id="ddMsg"></div>
+  <div class="row" style="margin-top:12px"><button class="go" id="ddn">Next picture</button></div>`,rileyMenu);
+  const line=$('#ddl');
+  const mark=()=>{app.querySelectorAll('.dot').forEach(g=>g.classList.toggle('nextdot',+g.dataset.i===next))};mark();
+  app.querySelectorAll('.dot').forEach(g=>g.onclick=()=>{
+    if(+g.dataset.i!==next)return;next++;
+    const done=pts.slice(0,next-1);if(next>pts.length)done.push(pts[0]);
+    line.setAttribute('points',done.map(p=>p.join(',')).join(' '));mark();
+    if(next>pts.length){$('#ddf').setAttribute('opacity','1');$('#ddMsg').innerHTML=`<div class="banner">You made ${esc(name)}!</div>`}
+  });
+  $('#ddn').onclick=()=>dotToDot(k+1);
+}
+
+/* ---------- TRACING ---------- */
+const TRACE_WORDS=['RILEY','JESUS','LOVE','GOD','MOM','DAD','REAGAN','A B C','1 2 3'];
+function tracing(w){
+  w=w||TRACE_WORDS[0];let col=PAINT[0];
+  screen('Tracing',`<p>Trace the letters with your finger.</p>
+  <div class="row" style="margin-bottom:8px">${TRACE_WORDS.map(t=>`<button class="tw ${t===w?'sun':''}">${esc(t)}</button>`).join('')}</div>
+  <div class="tpad"><canvas id="tg"></canvas><canvas id="tc"></canvas></div>
+  <div class="paint">${PAINT.slice(0,8).map((c,i)=>`<button aria-label="color ${i+1}" data-c="${c}" style="background:${c}" class="${i?'':'pick'}"></button>`).join('')}</div>
+  <div class="row"><button id="tcl">Clear</button></div>`,rileyMenu);
+  app.querySelectorAll('.tw').forEach(b=>b.onclick=()=>tracing(b.textContent));
+  const g=$('#tg'),c=$('#tc'),d=window.devicePixelRatio||1,r=c.getBoundingClientRect();
+  [g,c].forEach(v=>{v.width=r.width*d;v.height=r.height*d});
+  const gx=g.getContext('2d');gx.scale(d,d);
+  let fs=Math.min(r.height*.7,r.width/(w.length*.72));gx.font=`600 ${fs}px Fredoka, Nunito, sans-serif`;
+  gx.textAlign='center';gx.textBaseline='middle';gx.setLineDash([6,8]);gx.lineWidth=3;gx.strokeStyle='#6f7f84';gx.fillStyle='#e2eaec';
+  gx.fillText(w,r.width/2,r.height/2);gx.strokeText(w,r.width/2,r.height/2);
+  const cx=c.getContext('2d');cx.scale(d,d);cx.lineCap=cx.lineJoin='round';cx.lineWidth=Math.max(8,fs*.09);
+  let down=false;const pt=e=>{const b=c.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top]};
+  c.onpointerdown=e=>{down=true;c.setPointerCapture(e.pointerId);const[x,y]=pt(e);cx.strokeStyle=col;cx.beginPath();cx.moveTo(x,y);cx.lineTo(x+.1,y);cx.stroke()};
+  c.onpointermove=e=>{if(!down)return;const[x,y]=pt(e);cx.lineTo(x,y);cx.stroke()};
+  c.onpointerup=c.onpointercancel=()=>down=false;
+  app.querySelectorAll('.paint button').forEach(b=>b.onclick=()=>{col=b.dataset.c;app.querySelectorAll('.paint button').forEach(x=>x.classList.toggle('pick',x===b))});
+  $('#tcl').onclick=()=>cx.clearRect(0,0,c.width,c.height);
+}
+
+/* ---------- BIBLE WORDLE ---------- */
+const WORDLE=[['GRACE','A gift from God we don’t earn'],['MOSES','He led the Israelites out of Egypt'],['ANGEL','Gabriel was one'],['CROSS','Jesus died on one'],['FAITH','Believing in what we can’t see'],['PEACE','Jesus is the Prince of ___'],['PSALM','A song in the Bible'],['JONAH','He was swallowed by a great fish'],['DAVID','He beat Goliath'],['MERCY','God’s kindness when we don’t deserve it'],['HEART','Love God with all your ___'],['LIGHT','Jesus is the ___ of the world'],['BREAD','Jesus fed 5,000 with five loaves of this'],['SHEEP','The good shepherd looks after these'],['TRUTH','Jesus said, I am the way, the ___, and the life'],['GLORY','Give God the ___'],['ISAAC','Abraham’s son'],['JACOB','He had twelve sons'],['AARON','Moses’ brother'],['EGYPT','Joseph was sold and taken here'],['MANNA','Bread from heaven in the desert'],['BIBLE','God’s word'],['ALTAR','A place to make offerings to God'],['CROWN','Jesus wore one made of thorns'],['CAMEL','Easier for it to go through the eye of a needle'],['OLIVE','The dove brought Noah a leaf from this tree'],['PETER','A fisherman who walked on water'],['JAMES','A disciple, brother of John'],['JESUS','God’s Son'],['SEVEN','God rested on day number ___'],['STONE','David used one in his sling'],['WATER','Jesus turned it into wine'],['FEAST','A big celebration meal'],['TRIBE','Israel had twelve of these'],['PRAYS','What Daniel did three times a day'],['SAVED','By grace are ye ___ through faith']];
+function wordle(){
+  const[ans,clue]=WORDLE[Math.floor(Math.random()*WORDLE.length)];
+  const rows=[];let cur='',over=false,showClue=false;const keyState={};
+  const score=g=>{const res=Array(5).fill('no'),a=ans.split('');
+    g.split('').forEach((ch,i)=>{if(ch===a[i]){res[i]='ok';a[i]=null}});
+    g.split('').forEach((ch,i)=>{if(res[i]==='ok')return;const j=a.indexOf(ch);if(j>=0){res[i]='near';a[j]=null}});return res};
+  const draw=()=>{
+    const all=[...rows.map(r=>({g:r,s:score(r)}))];if(!over&&rows.length<6)all.push({g:cur.padEnd(5),s:null});while(all.length<6)all.push({g:'     ',s:null});
+    const kb=['QWERTYUIOP','ASDFGHJKL','ZXCVBNM'];
+    screen('Bible Wordle',`<p>Guess the 5-letter Bible word in 6 tries. Green = right spot, yellow = in the word somewhere.</p>
+    <div class="wg">${all.map(r=>r.g.split('').map((ch,i)=>`<span class="wt ${r.s?r.s[i]:ch.trim()?'typed':''}">${esc(ch.trim())}</span>`).join('')).join('')}</div>
+    <div id="wMsg">${over?(rows[rows.length-1]===ans?`<div class="banner">You got it in ${rows.length}!</div>`:`<div class="banner">It was ${ans}</div>`):''}</div>
+    ${showClue||over?`<p><b>Clue:</b> ${esc(clue)}</p>`:''}
+    ${over?`<div class="row"><button class="go" id="wn">New word</button></div>`:`<div class="kb">${kb.map((row,ri)=>`<div>${ri===2?'<button class="k wide" data-k="ENTER">Enter</button>':''}${row.split('').map(k=>`<button class="k ${keyState[k]||''}" data-k="${k}">${k}</button>`).join('')}${ri===2?'<button class="k wide" data-k="DEL">Del</button>':''}</div>`).join('')}</div>
+    <div class="row" style="margin-top:10px">${showClue?'':'<button id="wc">Show a clue</button>'}</div>`}`,reaganMenu);
+    if(over){$('#wn').onclick=wordle;return}
+    if($('#wc'))$('#wc').onclick=()=>{showClue=true;draw()};
+    app.querySelectorAll('.k').forEach(b=>b.onclick=()=>{const k=b.dataset.k;
+      if(k==='DEL')cur=cur.slice(0,-1);
+      else if(k==='ENTER'){if(cur.length<5){$('#wMsg').innerHTML='<p>Need 5 letters!</p>';return}
+        const s=score(cur);cur.split('').forEach((ch,i)=>{const rank={ok:3,near:2,no:1};if(!keyState[ch]||rank[s[i]]>rank[keyState[ch]])keyState[ch]=s[i]});
+        rows.push(cur);if(cur===ans||rows.length===6)over=true;cur=''}
+      else if(cur.length<5)cur+=k;draw()});
+  };draw();
+}
+
+/* ---------- BOOKS OF THE BIBLE ---------- */
+const OT='Genesis,Exodus,Leviticus,Numbers,Deuteronomy,Joshua,Judges,Ruth,1 Samuel,2 Samuel,1 Kings,2 Kings,1 Chronicles,2 Chronicles,Ezra,Nehemiah,Esther,Job,Psalms,Proverbs,Ecclesiastes,Song of Solomon,Isaiah,Jeremiah,Lamentations,Ezekiel,Daniel,Hosea,Joel,Amos,Obadiah,Jonah,Micah,Nahum,Habakkuk,Zephaniah,Haggai,Zechariah,Malachi'.split(',');
+const NT='Matthew,Mark,Luke,John,Acts,Romans,1 Corinthians,2 Corinthians,Galatians,Ephesians,Philippians,Colossians,1 Thessalonians,2 Thessalonians,1 Timothy,2 Timothy,Titus,Philemon,Hebrews,James,1 Peter,2 Peter,1 John,2 John,3 John,Jude,Revelation'.split(',');
+function books(){
+  const t=store.get('bkT','OT'),size=store.get('bkN',5),list=t==='OT'?OT:NT;
+  const start=Math.floor(Math.random()*(list.length-size+1));const run=list.slice(start,start+size);
+  let chips=shuffle(run),built=[],oops=0;
+  const draw=()=>{const done=built.length===run.length;
+    screen('Books of the Bible',`<div class="row" style="margin-bottom:6px"><button class="bt ${t==='OT'?'sun':''}" data-t="OT">Old Testament</button><button class="bt ${t==='NT'?'sun':''}" data-t="NT">New Testament</button></div>
+    <div class="row" style="margin-bottom:8px">${[5,8,12].map(n=>`<button class="bn ${n===size?'sun':''}" data-n="${n}">${n} books</button>`).join('')}</div>
+    <p>Put these books in Bible order.</p><div class="line">${built.map(b=>`<span class="chip">${esc(b)}</span>`).join('')}</div>
+    ${done?`<div class="banner">${oops?`Done! ${oops} oops${oops>1?'es':''}`:'Perfect!'}</div><p>Before: ${esc(list[start-1]||'(this is the first book)')} · After: ${esc(list[start+size]||'(this is the last book)')}</p><div class="row"><button class="go" id="bx">Next set</button></div>`:
+    `<div class="row" id="pool">${chips.map((b,j)=>`<button class="chip" data-j="${j}">${esc(b)}</button>`).join('')}</div><p style="margin-top:12px">Oopses: ${oops}</p>`}`,reaganMenu);
+    app.querySelectorAll('.bt').forEach(b=>b.onclick=()=>{store.set('bkT',b.dataset.t);books()});
+    app.querySelectorAll('.bn').forEach(b=>b.onclick=()=>{store.set('bkN',+b.dataset.n);books()});
+    if(done){$('#bx').onclick=books;return}
+    app.querySelectorAll('#pool .chip').forEach(b=>b.onclick=()=>{const w=chips[+b.dataset.j];
+      if(w===run[built.length]){built.push(w);chips.splice(+b.dataset.j,1);draw()}
+      else{oops++;b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');app.querySelector('#pool+p').textContent='Oopses: '+oops}});
+  };draw();
+}
+
+/* ---------- WHO AM I ---------- */
+const WHO=[
+ ['Noah',['I lived long ago, when the world had become very wicked.','God told me to build something really, really big.','I had three sons: Shem, Ham and Japheth.','Animals came to me two by two.']],
+ ['Moses',['My mother hid me in a basket as a baby.','A princess raised me in Egypt.','I saw a bush that burned but did not burn up.','I led God’s people through the Red Sea.']],
+ ['David',['I was the youngest of my brothers.','I was a shepherd and I played the harp.','I wrote many of the Psalms.','I beat a giant with a sling and a stone.']],
+ ['Daniel',['I was taken far from home to Babylon.','I would not eat the king’s rich food.','I kept praying to God, even when it was against the law.','God shut the lions’ mouths for me.']],
+ ['Jonah',['I was a prophet.','God told me to go to the city of Nineveh.','I ran away on a ship instead.','I spent three days inside a great fish.']],
+ ['Esther',['My cousin Mordecai raised me.','I became a queen.','I bravely went to the king without being called.','I helped save my people, the Jews.']],
+ ['Joseph',['I had eleven brothers.','I had dreams that came true.','My brothers sold me, and I ended up in Egypt.','My father gave me a coat of many colors.']],
+ ['Peter',['I was a fisherman.','Jesus said He would make me a fisher of men.','I walked on water for a little while.','I said I did not know Jesus three times, but He forgave me.']],
+ ['Paul',['My name used to be Saul.','I saw a bright light on the road to Damascus.','I wrote many letters that are in the Bible.','I was shipwrecked, and a snake bit me but did not hurt me.']],
+ ['Mary',['The angel Gabriel visited me.','I was engaged to a carpenter named Joseph.','I traveled to Bethlehem.','I am the mother of Jesus.']],
+ ['Abraham',['God told me to leave home and go to a new land.','God said my family would be as many as the stars.','My wife Sarah had a baby when we were very old.','My son’s name was Isaac.']],
+ ['Samson',['God made me super strong.','I fought a lion with my bare hands.','I was never supposed to cut my hair.','Delilah tricked me.']],
+ ['Ruth',['I came from the land of Moab.','I told my mother-in-law, wherever you go, I will go.','I gathered leftover grain in the fields.','I married Boaz.']],
+ ['Zacchaeus',['I was a tax collector.','I was a very short man.','I climbed a tree to see Jesus.','Jesus came to my house.']],
+ ['Elijah',['I was a prophet.','Ravens brought me food.','When I prayed, God sent fire from heaven.','I went up to heaven in a whirlwind.']],
+ ['Adam',['I was the very first man.','God made me from the dust of the ground.','I named all the animals.','I lived in the Garden of Eden.']]];
+function whoAmI(){
+  let deck=shuffle(WHO).slice(0,8),n=0,score=0;
+  const draw=()=>{
+    if(n>=deck.length){screen('Who Am I?',`<div class="banner">${score} points out of ${deck.length*4}!</div><p>${score>=24?'Bible detective!':'Nice sleuthing!'}</p><div class="row"><button class="go" id="wa">Play again</button></div>`,reaganMenu);$('#wa').onclick=whoAmI;return}
+    const[name,clues]=deck[n];let shown=1,answered=false;
+    const opts=shuffle([name,...shuffle(WHO.filter(w=>w[0]!==name)).slice(0,3).map(w=>w[0])]);
+    const paint=()=>{
+      screen('Who Am I?',`<p>Character ${n+1} of ${deck.length} · Score ${score}</p>
+      <div class="note">${clues.slice(0,shown).map((c,i)=>`<p style="color:var(--ink)"><b>Clue ${i+1}:</b> ${esc(c)}</p>`).join('')}</div>
+      <p style="margin-top:10px">Guess now for ${5-shown} point${5-shown>1?'s':''}!</p>
+      <div class="opts">${opts.map(o=>`<button data-o="${esc(o)}">${esc(o)}</button>`).join('')}</div>
+      <div class="row" style="margin-top:12px" id="wact">${shown<4?'<button id="more">Another clue</button>':''}</div>`,reaganMenu);
+      if($('#more'))$('#more').onclick=()=>{if(!answered){shown++;paint()}};
+      app.querySelectorAll('.opts button').forEach(b=>b.onclick=()=>{if(answered)return;
+        if(b.dataset.o===name){answered=true;b.classList.add('right');score+=5-shown;
+          $('#wact').innerHTML='<button class="go" id="nw">Next</button>';$('#nw').onclick=()=>{n++;draw()}}
+        else{b.classList.add('wrong');b.disabled=true;if(shown<4){shown++;const g0=gen;setTimeout(()=>{if(g0===gen)paint()},700)}else{answered=true;app.querySelectorAll('.opts button').forEach(x=>{if(x.dataset.o===name)x.classList.add('right')});$('#wact').innerHTML='<button class="go" id="nw">Next</button>';$('#nw').onclick=()=>{n++;draw()}}}});
+    };paint();
+  };draw();
+}
+
+/* ---------- PEW STARS ---------- */
+function pewStars(){
+  const data=store.get('stars',{Reagan:[],Riley:[]});const goal=store.get('starGoal',5);
+  screen('Pew Stars',`<h2>Pew Stars</h2><p>For Mom and Dad: <b>press and hold</b> a girl's button to give a star for good church behavior. Fill the card, earn a treat!</p>
+  <div class="row" style="margin-bottom:8px">Stars to a treat: ${[3,5,10].map(g=>`<button class="sg ${g===goal?'sun':''}" data-g="${g}">${g}</button>`).join('')}</div>
+  ${['Reagan','Riley'].map(k=>{const s=data[k],full=s.length>=goal;return `<div class="note"><h3>${k}</h3>
+    <div class="stars">${[...Array(goal)].map((_,i)=>`<span class="st ${i<s.length?'on':''}">${ico(ICONS.star)}</span>`).join('')}</div>
+    ${full?`<div class="banner">Treat time, ${k}!</div><button data-r="${k}" class="rs">Start a new card</button>`:`<button class="go hold" data-k="${k}">Hold to give ${k} a star</button>`}
+    ${s.length?`<p class="tiny" style="margin-top:6px">Last star: ${esc(s[s.length-1])}</p>`:''}</div>`}).join('')}`,home);
+  app.querySelectorAll('.sg').forEach(b=>b.onclick=()=>{store.set('starGoal',+b.dataset.g);pewStars()});
+  app.querySelectorAll('.rs').forEach(b=>b.onclick=()=>{data[b.dataset.r]=[];store.set('stars',data);pewStars()});
+  app.querySelectorAll('.hold').forEach(b=>{let t;const k=b.dataset.k;
+    const start=e=>{e.preventDefault();b.classList.add('holding');t=setTimeout(()=>{data[k].push(new Date().toLocaleDateString(undefined,{month:'short',day:'numeric'}));store.set('stars',data);pewStars()},1500)};
+    const stop=()=>{clearTimeout(t);b.classList.remove('holding')};
+    b.onpointerdown=start;b.onpointerup=b.onpointerleave=b.onpointercancel=stop;b.oncontextmenu=e=>e.preventDefault()});
+}
+
+home();
+}
+</script>
+<script>if("serviceWorker" in navigator){window.addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{})})}</script>
+</body>
+</html>
